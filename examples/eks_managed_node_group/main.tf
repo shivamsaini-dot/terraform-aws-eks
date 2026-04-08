@@ -10,9 +10,9 @@ locals {
     is_mixed_instance_policy = true
     instance_type            = var.cluster_instance_type
     instances_distribution = {
-      on_demand_base_capacity  = 0
-      on_demand_percentage_above_base_capacity     = 20
-      spot_allocation_strategy = "capacity-optimized"
+      on_demand_base_capacity                  = 0
+      on_demand_percentage_above_base_capacity = 20
+      spot_allocation_strategy                 = "capacity-optimized"
     }
     override = [
       {
@@ -53,7 +53,7 @@ provider "kubernetes" {
   exec {
     api_version = "client.authentication.k8s.io/v1beta1"
     command     = "aws"
-    args = ["eks", "get-token", "--cluster-name", local.eks_cluster.name]
+    args        = ["eks", "get-token", "--cluster-name", local.eks_cluster.name]
   }
 }
 
@@ -64,14 +64,14 @@ provider "helm" {
     exec {
       api_version = "client.authentication.k8s.io/v1beta1"
       command     = "aws"
-      args = ["eks", "get-token", "--cluster-name", local.eks_cluster.name]
+      args        = ["eks", "get-token", "--cluster-name", local.eks_cluster.name]
     }
   }
 }
 
 module "eks_cluster" {
   #source = "git::https://github.com/tothenew/terraform-aws-eks.git"
-  source = "../.."
+  source          = "../.."
   cluster_name    = local.eks_cluster.name
   cluster_version = try(local.eks_cluster.version, "1.24")
 
@@ -87,19 +87,19 @@ module "eks_cluster" {
     # Default node group - as provisioned by the module defaults
     default_node_group = {
       name = local.eks_cluster.name
-  }
+    }
 
-  eks_managed_node_group_defaults = {
-    instance_type                          = "${local.eks_cluster.instance_type}"
-    update_launch_template_default_version = true
-    iam_role_additional_policies = [
-      "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-    ]
+    eks_managed_node_group_defaults = {
+      instance_type                          = "${local.eks_cluster.instance_type}"
+      update_launch_template_default_version = true
+      iam_role_additional_policies = [
+        "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      ]
 
-  }
+    }
 
     mixed = {
-      name = local.eks_cluster.name
+      name         = local.eks_cluster.name
       min_size     = try(local.eks_cluster.min_size, 2)
       max_size     = try(local.eks_cluster.max_size, 4)
       desired_size = try(local.eks_cluster.min_size, 2)
@@ -120,11 +120,11 @@ module "eks_cluster" {
         sudo systemctl start amazon-ssm-agent
         EOT
 
-      block_device_mappings = "${local.eks_cluster.block_device_mappings}"
+      block_device_mappings      = "${local.eks_cluster.block_device_mappings}"
       use_mixed_instances_policy = "${local.eks_cluster.is_mixed_instance_policy}"
       mixed_instances_policy = {
         instances_distribution = "${local.eks_cluster.instances_distribution}"
-        override = "${local.eks_cluster.override}"
+        override               = "${local.eks_cluster.override}"
       }
     }
   }
@@ -132,8 +132,8 @@ module "eks_cluster" {
 
 module "cluster_autoscaler" {
   #source = "git::https://github.com/DNXLabs/terraform-aws-eks-cluster-autoscaler.git"
-  source = "../../modules/terraform-aws-eks-cluster-autoscaler"
-  enabled = true
+  source                           = "../../modules/terraform-aws-eks-cluster-autoscaler"
+  enabled                          = true
   cluster_name                     = module.eks_cluster.cluster_id
   cluster_identity_oidc_issuer     = module.eks_cluster.cluster_oidc_issuer_url
   cluster_identity_oidc_issuer_arn = module.eks_cluster.oidc_provider_arn

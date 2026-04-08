@@ -1,19 +1,19 @@
 locals {
   tolerations = [
     {
-      key= "availability_zone",
-      operator= "Exists"
-      effect= "NoSchedule"
+      key      = "availability_zone",
+      operator = "Exists"
+      effect   = "NoSchedule"
     },
     {
-      key= "ec2_lifecycle",
-      operator= "Exists"
-      effect= "NoSchedule"
+      key      = "ec2_lifecycle",
+      operator = "Exists"
+      effect   = "NoSchedule"
     },
     {
-      key= "instance_type",
-      operator= "Exists"
-      effect= "NoSchedule"
+      key      = "instance_type",
+      operator = "Exists"
+      effect   = "NoSchedule"
     }
   ]
 }
@@ -56,16 +56,16 @@ resource "helm_release" "cluster_autoscaler" {
     for_each = local.tolerations
     iterator = each
     content {
-      name      = "tolerations[${each.key}].key"
+      name  = "tolerations[${each.key}].key"
       value = each.value.key
     }
   }
-  
+
   dynamic "set" {
     for_each = local.tolerations
     iterator = each
     content {
-      name      = "tolerations[${each.key}].operator"
+      name  = "tolerations[${each.key}].operator"
       value = each.value.operator
     }
   }
@@ -74,7 +74,7 @@ resource "helm_release" "cluster_autoscaler" {
     for_each = local.tolerations
     iterator = each
     content {
-      name      = "tolerations[${each.key}].effect"
+      name  = "tolerations[${each.key}].effect"
       value = each.value.effect
     }
   }

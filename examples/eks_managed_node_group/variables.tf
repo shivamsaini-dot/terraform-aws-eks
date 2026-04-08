@@ -6,14 +6,14 @@ variable "cluster_name" {
 
 variable "cluster_instance_type" {
   description = "Type of Ec2 Instance for node group"
-  type = string
-  default = "t3a.medium"
+  type        = string
+  default     = "t3a.medium"
 }
 
 variable "ebs_volume_size" {
   description = "Volume Ec2 Instance"
-  type = number
-  default = "50"
+  type        = number
+  default     = "50"
 }
 
 variable "vpc_id" {
@@ -31,6 +31,6 @@ variable "subnet_ids" {
 variable "aws_region" {
   type        = string
   description = "AWS region where secrets are stored."
-  default = "us-east-1"
+  default     = "us-east-1"
 }
 
